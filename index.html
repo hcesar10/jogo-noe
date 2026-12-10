@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Noé e o Dilúvio</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0a0a1a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Noé" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { overscroll-behavior: none; }
+      body {
+        /* no flex centering here: Phaser's autoCenter centers the canvas, doing both shifted it */
+        background: #0a0a1a;
+        height: 100vh; height: 100dvh; overflow: hidden;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* touch-action:none stops double-tap zoom and the scroll/refresh gesture from eating taps */
+      canvas { display: block; touch-action: none; }
+      #rotate-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #0a0a1a;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+        font-family: 'Nunito', sans-serif;
+        color: #f5f0e1;
+        padding: 24px;
+      }
+      #rotate-overlay .rotate-icon { font-size: 64px; }
+      #rotate-overlay .rotate-title { font-size: 26px; font-weight: 800; color: #ffd95e; }
+      #rotate-overlay .rotate-hint { font-size: 18px; }
+      @media (pointer: coarse) and (orientation: portrait) {
+        #rotate-overlay { display: flex; }
+      }
+      /* O navegador só baixa a web font quando um glifo do DOM precisa dela, e o canvas do
+         Phaser não conta como uso. Este glifo invisível dispara o download do Jersey 10 no
+         load da página, muito antes da caixa de diálogo existir. */
+      #font-preheat {
+        position: absolute;
+        top: 0;
+        left: -9999px;
+        font-family: 'Jersey 10';
+        font-size: 28px;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-ChCv8fmr.js"></script>
+  </head>
+  <body>
+    <div id="rotate-overlay">
+      <div class="rotate-icon">🔄</div>
+      <div class="rotate-title">Gire o aparelho para jogar!</div>
+      <div class="rotate-hint">Vire na horizontal 📱➡️</div>
+    </div>
+    <span id="font-preheat" aria-hidden="true">Noé <b style="font-family: 'Nunito'; font-weight: 800">Noé</b> <i style="font-family: 'Nunito'; font-style: normal">Noé</i></span>
+    <script>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'))
+      }
+      document.addEventListener('contextmenu', (e) => e.preventDefault())
+      // the rotate screen swallows touches so nothing reaches the game hidden behind it
+      const rotateOverlay = document.getElementById('rotate-overlay')
+      for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) {
+        rotateOverlay.addEventListener(type, (e) => { e.preventDefault(); e.stopPropagation() }, { passive: false })
+      }
+    </script>
+  </body>
+</html>

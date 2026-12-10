@@ -1,0 +1,69 @@
+// Template: the build (vite.config.ts) fills VERSION and FILES and writes dist/sw.js.
+const VERSION = "noe-60da90b6a2"
+const FILES = ["./","assets/index-ChCv8fmr.js","assets/noe-art/chars/cam.png","assets/noe-art/chars/jafe.png","assets/noe-art/chars/lameque.png","assets/noe-art/chars/metusale.png","assets/noe-art/chars/noah-young.png","assets/noe-art/chars/noah.png","assets/noe-art/chars/sem.png","assets/noe-art/chars/vizinho1.png","assets/noe-art/chars/vizinho2.png","assets/noe-art/chars/vizinho3.png","assets/noe-art/chars/wife-cam.png","assets/noe-art/chars/wife-jafe.png","assets/noe-art/chars/wife-sem.png","assets/noe-art/chars/wife.png","assets/noe-art/decor/altar.png","assets/noe-art/decor/ark-door.png","assets/noe-art/decor/ark-doorway.png","assets/noe-art/decor/ark.png","assets/noe-art/decor/badge.png","assets/noe-art/decor/barrel-1.png","assets/noe-art/decor/barrel-2.png","assets/noe-art/decor/barrel-3.png","assets/noe-art/decor/basket.png","assets/noe-art/decor/bed.png","assets/noe-art/decor/bush.png","assets/noe-art/decor/cabinet.png","assets/noe-art/decor/candle.png","assets/noe-art/decor/cape.png","assets/noe-art/decor/chest.png","assets/noe-art/decor/chicken.png","assets/noe-art/decor/cloud.png","assets/noe-art/decor/coin.png","assets/noe-art/decor/cow.png","assets/noe-art/decor/crate-1.png","assets/noe-art/decor/crate-2.png","assets/noe-art/decor/dove.png","assets/noe-art/decor/farmland.png","assets/noe-art/decor/flame.png","assets/noe-art/decor/grass.png","assets/noe-art/decor/house.png","assets/noe-art/decor/leaf.png","assets/noe-art/decor/mountain.png","assets/noe-art/decor/noah-covered.png","assets/noe-art/decor/noah-lying.png","assets/noe-art/decor/olive-tree.png","assets/noe-art/decor/path.png","assets/noe-art/decor/pig.png","assets/noe-art/decor/pot-plant.png","assets/noe-art/decor/rainbow-flat.png","assets/noe-art/decor/rainbow.png","assets/noe-art/decor/raven.png","assets/noe-art/decor/rock.png","assets/noe-art/decor/sack.png","assets/noe-art/decor/sheep.png","assets/noe-art/decor/speech-bubble.png","assets/noe-art/decor/star.png","assets/noe-art/decor/tent.png","assets/noe-art/decor/tree-s.png","assets/noe-art/decor/tree.png","assets/noe-art/decor/vine.png","assets/noe-art/decor/water.png","assets/noe-art/decor/wood-floor.png","assets/noe-art/decor/wood-wall.png","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","manifest.webmanifest"]
+const FONT_CACHE = 'noe-fonts'
+// Must stay identical to the stylesheet link in index.html
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;700;800&display=swap'
+
+// The first visit loads the fonts before this worker controls the page, so they would only be
+// cached on the second visit. Fetch the stylesheet and every font file it names at install time.
+// A failure here (offline install, Google down) must not block the game files.
+const cacheFonts = async () => {
+  try {
+    const cache = await caches.open(FONT_CACHE)
+    const css = await fetch(FONT_CSS, { mode: 'cors' })
+    if (!css.ok) return
+    await cache.put(FONT_CSS, css.clone())
+    const urls = [...(await css.text()).matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map((m) => m[1])
+    await Promise.all(urls.map(async (u) => {
+      const r = await fetch(u, { mode: 'cors' })
+      if (r.ok) await cache.put(u, r)
+    }))
+  } catch {
+    // fonts fall back to the system font offline; the game still runs
+  }
+}
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(VERSION).then((c) => c.addAll(FILES)).then(cacheFonts).then(() => self.skipWaiting()),
+  )
+})
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== FONT_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  )
+})
+
+// Google Fonts live on another origin, so they cannot be precached by name: keep the first
+// copy that arrives so the dialog font still works offline.
+const fromFontCache = async (req) => {
+  const cache = await caches.open(FONT_CACHE)
+  const hit = await cache.match(req, { ignoreVary: true })
+  if (hit) return hit
+  const resp = await fetch(req)
+  if (resp.ok || resp.type === 'opaque') cache.put(req, resp.clone())
+  return resp
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request
+  if (req.method !== 'GET') return
+  const url = new URL(req.url)
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(fromFontCache(req))
+    return
+  }
+  if (url.origin !== location.origin) return
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION)
+    // ignoreVary: module scripts are requested with an Origin header while addAll stored them
+    // without one, and a "Vary: Origin" response would otherwise never match offline
+    const hit = await cache.match(req, { ignoreSearch: true, ignoreVary: true })
+      || (req.mode === 'navigate' ? await cache.match('index.html') : null)
+    return hit || fetch(req)
+  })())
+})
