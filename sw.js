@@ -1,7 +1,9 @@
 // Template: the build (vite.config.ts) fills VERSION and FILES and writes dist/sw.js.
-const VERSION = "noe-60da90b6a2"
-const FILES = ["./","assets/index-ChCv8fmr.js","assets/noe-art/chars/cam.png","assets/noe-art/chars/jafe.png","assets/noe-art/chars/lameque.png","assets/noe-art/chars/metusale.png","assets/noe-art/chars/noah-young.png","assets/noe-art/chars/noah.png","assets/noe-art/chars/sem.png","assets/noe-art/chars/vizinho1.png","assets/noe-art/chars/vizinho2.png","assets/noe-art/chars/vizinho3.png","assets/noe-art/chars/wife-cam.png","assets/noe-art/chars/wife-jafe.png","assets/noe-art/chars/wife-sem.png","assets/noe-art/chars/wife.png","assets/noe-art/decor/altar.png","assets/noe-art/decor/ark-door.png","assets/noe-art/decor/ark-doorway.png","assets/noe-art/decor/ark.png","assets/noe-art/decor/badge.png","assets/noe-art/decor/barrel-1.png","assets/noe-art/decor/barrel-2.png","assets/noe-art/decor/barrel-3.png","assets/noe-art/decor/basket.png","assets/noe-art/decor/bed.png","assets/noe-art/decor/bush.png","assets/noe-art/decor/cabinet.png","assets/noe-art/decor/candle.png","assets/noe-art/decor/cape.png","assets/noe-art/decor/chest.png","assets/noe-art/decor/chicken.png","assets/noe-art/decor/cloud.png","assets/noe-art/decor/coin.png","assets/noe-art/decor/cow.png","assets/noe-art/decor/crate-1.png","assets/noe-art/decor/crate-2.png","assets/noe-art/decor/dove.png","assets/noe-art/decor/farmland.png","assets/noe-art/decor/flame.png","assets/noe-art/decor/grass.png","assets/noe-art/decor/house.png","assets/noe-art/decor/leaf.png","assets/noe-art/decor/mountain.png","assets/noe-art/decor/noah-covered.png","assets/noe-art/decor/noah-lying.png","assets/noe-art/decor/olive-tree.png","assets/noe-art/decor/path.png","assets/noe-art/decor/pig.png","assets/noe-art/decor/pot-plant.png","assets/noe-art/decor/rainbow-flat.png","assets/noe-art/decor/rainbow.png","assets/noe-art/decor/raven.png","assets/noe-art/decor/rock.png","assets/noe-art/decor/sack.png","assets/noe-art/decor/sheep.png","assets/noe-art/decor/speech-bubble.png","assets/noe-art/decor/star.png","assets/noe-art/decor/tent.png","assets/noe-art/decor/tree-s.png","assets/noe-art/decor/tree.png","assets/noe-art/decor/vine.png","assets/noe-art/decor/water.png","assets/noe-art/decor/wood-floor.png","assets/noe-art/decor/wood-wall.png","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","manifest.webmanifest"]
+const VERSION = "noe-c8146a566c"
+const FILES = ["./","assets/index-S3chof1e.js","assets/noe-art/chars/cam.png","assets/noe-art/chars/jafe.png","assets/noe-art/chars/lameque.png","assets/noe-art/chars/metusale.png","assets/noe-art/chars/noah-young.png","assets/noe-art/chars/noah.png","assets/noe-art/chars/sem.png","assets/noe-art/chars/vizinho1.png","assets/noe-art/chars/vizinho2.png","assets/noe-art/chars/vizinho3.png","assets/noe-art/chars/wife-cam.png","assets/noe-art/chars/wife-jafe.png","assets/noe-art/chars/wife-sem.png","assets/noe-art/chars/wife.png","assets/noe-art/decor/altar.png","assets/noe-art/decor/ark-door.png","assets/noe-art/decor/ark-doorway.png","assets/noe-art/decor/ark.png","assets/noe-art/decor/badge.png","assets/noe-art/decor/barrel-1.png","assets/noe-art/decor/barrel-2.png","assets/noe-art/decor/barrel-3.png","assets/noe-art/decor/basket.png","assets/noe-art/decor/bed.png","assets/noe-art/decor/bush.png","assets/noe-art/decor/cabinet.png","assets/noe-art/decor/candle.png","assets/noe-art/decor/cape.png","assets/noe-art/decor/chest.png","assets/noe-art/decor/chicken.png","assets/noe-art/decor/cloud.png","assets/noe-art/decor/coin.png","assets/noe-art/decor/cow.png","assets/noe-art/decor/crate-1.png","assets/noe-art/decor/crate-2.png","assets/noe-art/decor/dove.png","assets/noe-art/decor/farmland.png","assets/noe-art/decor/flame.png","assets/noe-art/decor/grass.png","assets/noe-art/decor/house.png","assets/noe-art/decor/leaf.png","assets/noe-art/decor/mountain.png","assets/noe-art/decor/noah-covered.png","assets/noe-art/decor/noah-lying.png","assets/noe-art/decor/olive-tree.png","assets/noe-art/decor/path.png","assets/noe-art/decor/pig.png","assets/noe-art/decor/pot-plant.png","assets/noe-art/decor/rainbow-flat.png","assets/noe-art/decor/rainbow.png","assets/noe-art/decor/raven.png","assets/noe-art/decor/rock.png","assets/noe-art/decor/sack.png","assets/noe-art/decor/sheep.png","assets/noe-art/decor/speech-bubble.png","assets/noe-art/decor/star.png","assets/noe-art/decor/tent.png","assets/noe-art/decor/tree-s.png","assets/noe-art/decor/tree.png","assets/noe-art/decor/vine.png","assets/noe-art/decor/water.png","assets/noe-art/decor/wood-floor.png","assets/noe-art/decor/wood-wall.png","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","manifest.webmanifest"]
 const FONT_CACHE = 'noe-fonts'
+// background music: cached when a track first plays, kept across deploys
+const MUSIC_CACHE = 'noe-music'
 // Must stay identical to the stylesheet link in index.html
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@400;700;800&display=swap'
 
@@ -33,7 +35,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== FONT_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== FONT_CACHE && k !== MUSIC_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })
@@ -58,6 +60,23 @@ self.addEventListener('fetch', (e) => {
     return
   }
   if (url.origin !== location.origin) return
+  if (url.pathname.includes('/assets/music/')) {
+    // audio asks for byte ranges; the whole file is fetched once and kept, then served whole
+    e.respondWith((async () => {
+      const cache = await caches.open(MUSIC_CACHE)
+      const hit = await cache.match(url.pathname)
+      if (hit) return hit
+      try {
+        const resp = await fetch(url.pathname)
+        if (resp.ok && resp.status === 200) cache.put(url.pathname, resp.clone())
+        return resp
+      } catch {
+        // offline and never played before: no music this time, and no error for the page
+        return new Response(null, { status: 204 })
+      }
+    })())
+    return
+  }
   e.respondWith((async () => {
     const cache = await caches.open(VERSION)
     // ignoreVary: module scripts are requested with an Origin header while addAll stored them
