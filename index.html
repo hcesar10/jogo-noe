@@ -61,7 +61,7 @@
         font-size: 28px;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-S3chof1e.js"></script>
+    <script type="module" crossorigin src="./assets/index-DJvC5Ni0.js"></script>
   </head>
   <body>
     <div id="rotate-overlay">
@@ -70,6 +70,19 @@
       <div class="rotate-hint">Vire na horizontal 📱➡️</div>
     </div>
     <span id="font-preheat" aria-hidden="true">Noé <b style="font-family: 'Nunito'; font-weight: 800">Noé</b> <i style="font-family: 'Nunito'; font-style: normal">Noé</i></span>
+    <script>
+      // The browser's install offer can arrive before the game loads: keep it for the menu's button
+      window.__noeInstall = { prompt: null }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault()
+        window.__noeInstall.prompt = e
+        window.dispatchEvent(new Event('noe-install-change'))
+      })
+      window.addEventListener('appinstalled', () => {
+        window.__noeInstall.prompt = null
+        window.dispatchEvent(new Event('noe-install-change'))
+      })
+    </script>
     <script>
       if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
         window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'))
