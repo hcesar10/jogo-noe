@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Noé e o Dilúvio",
-  "short_name": "Noé",
-  "description": "A história de Noé e da arca, com perguntas para aprender brincando.",
+  "name": "Histórias da Bíblia",
+  "short_name": "Histórias",
+  "description": "Histórias da Bíblia para ler e jogar, com perguntas para aprender brincando.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
