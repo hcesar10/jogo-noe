@@ -53,6 +53,38 @@
       /* O navegador só baixa a web font quando um glifo do DOM precisa dela, e o canvas do
          Phaser não conta como uso. Este glifo invisível dispara o download do Jersey 10 no
          load da página, muito antes da caixa de diálogo existir. */
+      /* "Versão nova" bar: over the canvas, under the rotate screen; big enough to tap on a phone */
+      #update-bar {
+        position: fixed;
+        left: 50%;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 9000;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 12px 10px 18px;
+        border-radius: 14px;
+        background: rgba(20, 16, 40, 0.94);
+        border: 2px solid #ffd95e;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        font-family: 'Nunito', sans-serif;
+        color: #f5f0e1;
+        font-size: 15px;
+        max-width: calc(100vw - 24px);
+      }
+      #update-bar b { display: block; color: #ffd95e; font-weight: 800; font-size: 16px; }
+      #update-bar button {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #ffd95e;
+        color: #2a1a05;
+        font: 800 16px 'Nunito', sans-serif;
+        cursor: pointer;
+      }
+      #update-bar button:disabled { opacity: 0.7; }
       #font-preheat {
         position: absolute;
         top: 0;
@@ -61,7 +93,7 @@
         font-size: 28px;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DEgL_S-H.js"></script>
+    <script type="module" crossorigin src="./assets/index-DNAAFOaZ.js"></script>
   </head>
   <body>
     <div id="rotate-overlay">
@@ -84,8 +116,53 @@
       })
     </script>
     <script>
+      // New version (same behaviour as the território app): it downloads in the background; if the game was just
+      // opened and nobody touched it yet, it switches by itself (one quick reload); otherwise the "Versão nova" bar
+      // shows with Atualizar. Progress is in localStorage, so a reload only goes back to the start of the chapter.
       if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'))
+        const openedAt = Date.now()
+        let touched = false, askedUpdate = false, newWorker = null
+        for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { touched = true }, { once: true, capture: true })
+        const applyVersion = () => {
+          if (!newWorker) return
+          const b = document.querySelector('#update-bar button')
+          if (b) { b.disabled = true; b.textContent = 'Atualizando…' }
+          askedUpdate = true
+          newWorker.postMessage('atualizar')
+          setTimeout(() => location.reload(), 4000)
+        }
+        const versionReady = (w) => {
+          newWorker = w
+          if (!touched && Date.now() - openedAt < 10000) { applyVersion(); return }
+          if (document.getElementById('update-bar')) return
+          const bar = document.createElement('div')
+          bar.id = 'update-bar'
+          bar.setAttribute('role', 'status')
+          bar.innerHTML = '<span><b>Versão nova do jogo</b>Toque para atualizar.</span><button type="button">Atualizar</button>'
+          for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) {
+            bar.addEventListener(type, (e) => e.stopPropagation())
+          }
+          bar.querySelector('button').addEventListener('click', applyVersion)
+          document.body.appendChild(bar)
+        }
+        window.addEventListener('load', async () => {
+          const hadVersion = !!navigator.serviceWorker.controller
+          let reloading = false
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if ((!hadVersion && !askedUpdate) || reloading) return
+            reloading = true
+            location.reload()
+          })
+          const reg = await navigator.serviceWorker.register('sw.js')
+          if (reg.waiting && hadVersion) versionReady(reg.waiting)
+          reg.addEventListener('updatefound', () => {
+            const w = reg.installing
+            if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) versionReady(w) })
+          })
+          const checkUpdate = () => reg.update().catch(() => {})
+          document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate() })
+          setInterval(checkUpdate, 30 * 60000)
+        })
       }
       document.addEventListener('contextmenu', (e) => e.preventDefault())
       // the rotate screen swallows touches so nothing reaches the game hidden behind it
